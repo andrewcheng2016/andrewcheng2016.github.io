@@ -1,61 +1,77 @@
 "use client";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Calendar } from "lucide-react";
-import type { Post } from "@/lib/api";
+import type { CvPublication, Post } from "@/lib/api";
 
-export default function PapersList({ papers }: { papers: Post[] }) {
+export default function PapersList({
+  publications,
+  papers,
+}: {
+  publications: CvPublication[];
+  papers: Post[];
+}) {
   return (
-    <div className="min-h-screen bg-p5-black text-p5-white p-8 font-sans selection:bg-p5-red selection:text-white">
-      <Link href="/" className="font-anton text-xl text-p5-red hover:underline mb-8 block hover:translate-x-2 transition-transform">&larr; BACK TO HOME PAGE</Link>
-      
-      <h1 className="font-anton text-5xl bg-white text-p5-black inline-block px-6 py-2 skew-x-12 mb-12 shadow-[5px_5px_0_#d31919]">
-        ACADEMIC LOGS
-      </h1>
+    <main className="min-h-screen px-5 py-12 text-slate-800 sm:px-8">
+      <div className="mx-auto max-w-5xl">
+        <Link href="/" className="mb-12 inline-block text-sm font-semibold text-teal-800 hover:text-teal-950">&larr; Back to home</Link>
 
-      <div className="flex flex-col gap-6 max-w-5xl mx-auto">
-        {papers.length === 0 && (
-          <div className="border border-gray-700 bg-p5-gray/50 p-8 text-center">
-            <div className="font-anton text-3xl text-white mb-3">NO PAPERS YET</div>
-            <p className="text-gray-300 text-base leading-7">
-              This section is currently empty. Add a paper entry when you are ready to publish one.
-            </p>
+        <header className="mb-10 border-b border-slate-200 pb-8">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-800">Research</p>
+          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">Publications &amp; research</h1>
+          <p className="mt-4 max-w-2xl leading-7 text-slate-600">A complete list of my publications, research papers, and academic work.</p>
+        </header>
+
+        {publications.length === 0 ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-600">
+            No publications have been added yet.
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-200 border-y border-slate-200">
+            {publications.map((publication, index) => {
+              const paper = papers.find((item) => item.title.trim().toLowerCase() === publication.title.trim().toLowerCase());
+              const href = paper ? `/papers/${paper.slug}` : publication.link;
+
+              return (
+                <motion.article
+                  key={`${publication.title}-${index}`}
+                  initial={{ y: 12, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: index * 0.04 }}
+                  className="py-6 first:pt-0"
+                >
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                    <span className="font-semibold uppercase tracking-wide text-teal-800">{publication.type}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{publication.venue}</span>
+                  </div>
+                  <h2 className="mt-2 text-lg font-semibold leading-7 text-slate-900 sm:text-xl">{publication.title}</h2>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{publication.authors}</p>
+                  {href && (
+                    <Link
+                      href={href}
+                      target={paper || !publication.link ? undefined : "_blank"}
+                      rel={paper || !publication.link ? undefined : "noreferrer"}
+                      className="mt-3 inline-block text-sm font-semibold text-teal-800 hover:text-teal-950"
+                    >
+                      {paper ? "Read abstract" : "View publication"} &rarr;
+                    </Link>
+                  )}
+                </motion.article>
+              );
+            })}
           </div>
         )}
 
-        {papers.map((paper, i) => (
-          <motion.div
-            key={paper.slug}
-            initial={{ x: -50, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: i * 0.1 }}
-          >
-            {/* 整個卡片變成 Link，點擊跳轉到詳情頁 */}
-            <Link href={`/papers/${paper.slug}`} className="block group relative bg-p5-gray/80 border border-gray-700 p-6 hover:border-p5-red transition-all duration-300 hover:bg-black">
-                
-                {/* 類型標籤 */}
-                <div className="absolute top-0 right-0 bg-p5-red text-white font-anton text-xs px-3 py-1 translate-x-2 -translate-y-2 shadow-md group-hover:translate-x-0 group-hover:translate-y-0 transition-transform z-10">
-                    {paper.type || "PAPER"}
-                </div>
-
-                <h2 className="text-2xl font-bold mb-2 group-hover:text-p5-red transition-colors">{paper.title}</h2>
-                
-                <div className="flex flex-wrap gap-4 text-sm text-gray-400 mb-3 font-anton tracking-wide">
-                    <span className="text-p5-red">{paper.venue}</span>
-                    <span className="flex items-center gap-1"><Calendar size={14}/> {new Date(paper.date).toLocaleDateString()}</span>
-                </div>
-
-                <p className="text-gray-300 text-sm mb-4 border-l-2 border-gray-600 pl-3">
-                    {paper.authors}
-                </p>
-
-                <div className="text-gray-500 text-xs italic flex items-center gap-1 group-hover:text-white transition-colors">
-                    Click to read more details &rarr;
-                </div>
-            </Link>
-          </motion.div>
-        ))}
+        <div className="mt-10 rounded-xl border border-slate-200 bg-white p-6 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-semibold text-slate-900">My Reading</h2>
+            <p className="mt-1 text-sm text-slate-600">My writing and reflections on articles I have read.</p>
+          </div>
+          <Link href="/reading" className="mt-4 inline-block text-sm font-semibold text-teal-800 hover:text-teal-950 sm:mt-0">
+            Browse My Reading &rarr;
+          </Link>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }

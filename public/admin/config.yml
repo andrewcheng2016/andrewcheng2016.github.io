@@ -1,7 +1,7 @@
 backend:
   name: git-gateway
   branch: main
-
+local_backend: true
 media_folder: "public/images/uploads"
 public_folder: "/images/uploads"
 
@@ -61,9 +61,9 @@ collections:
               - {label: "Authors", name: "authors", widget: "text"}
               - {label: "Link", name: "link", widget: "string", required: false}
 
-  # 2. Papers 設定
+  # 2. Academic research entries
   - name: "papers"
-    label: "📄 Papers"
+    label: "Research papers"
     folder: "src/content/papers"
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
@@ -74,5 +74,36 @@ collections:
       - {label: "Date", name: "date", widget: "datetime"}
       - {label: "Last Updated", name: "lastmod", widget: "datetime", required: false}
       - {label: "Link (DOI/PDF)", name: "link", widget: "string", required: false}
-      - {label: "Type", name: "type", widget: "select", options: ["Conference", "Journal", "Patent"]}
-      - {label: "Abstract", name: "body", widget: "markdown"}
+      - {label: "Type", name: "type", widget: "select", options: ["Conference", "Journal", "Journal Submission", "Patent"]}
+      - label: "Abstract / full text"
+        name: "body"
+        widget: "richtext"
+        buttons: ["bold", "italic", "strikethrough", "link", "heading-one", "heading-two", "heading-three", "quote", "bulleted-list", "numbered-list"]
+        editor_components: ["image", "code-block", "equation"]
+        modes: ["rich_text", "raw"]
+        hint: "Paste and format text in the editor. Insert images with the image toolbar. Add inline math as $E = mc^2$ or a display equation with $$ on its own line before and after the LaTeX."
+
+  # 3. Original writing and reading notes
+  - name: "reading"
+    label: "My Reading"
+    folder: "src/content/reading"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - {label: "Title", name: "title", widget: "string"}
+      - {label: "Publish date", name: "date", widget: "datetime"}
+      - label: "Summary"
+        name: "summary"
+        widget: "text"
+        required: true
+        hint: "A short introduction shown with the article."
+      - {label: "Source article title", name: "sourceTitle", widget: "string", required: false}
+      - {label: "Original author", name: "sourceAuthor", widget: "string", required: false}
+      - {label: "Original article URL", name: "sourceUrl", widget: "string", required: false}
+      - label: "Content"
+        name: "body"
+        widget: "richtext"
+        buttons: ["bold", "italic", "strikethrough", "link", "heading-one", "heading-two", "heading-three", "quote", "bulleted-list", "numbered-list"]
+        editor_components: ["image", "code-block", "equation"]
+        modes: ["rich_text", "raw"]
+        hint: "Write your article or reading insights here. Insert images with the image toolbar; add equations with the Equation button or LaTeX delimiters."

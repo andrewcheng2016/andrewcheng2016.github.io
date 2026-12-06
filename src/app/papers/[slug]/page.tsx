@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calendar, ExternalLink } from "lucide-react";
 import { getPostBySlug, getContent } from "@/lib/api";
+import MarkdownContent from "@/components/MarkdownContent";
 
 const EMPTY_PAPERS_SLUG = "__empty__";
 
@@ -29,23 +30,23 @@ export default async function PaperDetail({
 
   if (!hasPapers && slug === EMPTY_PAPERS_SLUG) {
     return (
-      <main className="min-h-screen bg-p5-black text-p5-white p-8 font-sans selection:bg-p5-red selection:text-white">
-        <div className="max-w-4xl mx-auto">
+      <main className="min-h-screen px-5 py-12 text-slate-800 sm:px-8">
+        <div className="mx-auto max-w-4xl">
           <Link
             href="/papers"
-            className="font-anton text-xl text-p5-red hover:underline mb-8 inline-block hover:translate-x-2 transition-transform"
+            className="mb-8 inline-block text-sm font-semibold text-teal-800 hover:text-teal-950"
           >
-            &larr; BACK TO PAPERS
+            &larr; Back to research
           </Link>
 
-          <article className="border border-gray-700 bg-p5-gray/50 p-8">
-            <span className="inline-block bg-p5-red text-white px-3 py-1 mb-4 font-anton text-sm">
-              NO ENTRIES
+          <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+            <span className="mb-4 inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+              No entries
             </span>
-            <h1 className="font-anton text-4xl md:text-5xl text-white mb-4 leading-tight">
+            <h1 className="mb-4 text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-5xl">
               No papers published yet.
             </h1>
-            <p className="text-gray-300 text-base md:text-lg leading-8">
+            <p className="text-base leading-8 text-slate-600 sm:text-lg">
               This placeholder page exists so static export can succeed even when the papers collection is empty.
             </p>
           </article>
@@ -61,33 +62,33 @@ export default async function PaperDetail({
   }
 
   return (
-    <main className="min-h-screen bg-p5-black text-p5-white p-8 font-sans selection:bg-p5-red selection:text-white">
-      <div className="max-w-4xl mx-auto">
+    <main className="min-h-screen px-5 py-12 text-slate-800 sm:px-8">
+      <div className="mx-auto max-w-4xl">
         <Link
           href="/papers"
-          className="font-anton text-xl text-p5-red hover:underline mb-8 inline-block hover:translate-x-2 transition-transform"
+          className="mb-8 inline-block text-sm font-semibold text-teal-800 hover:text-teal-950"
         >
-          &larr; BACK TO PAPERS
+          &larr; Back to research
         </Link>
 
-        <article className="border border-gray-700 bg-p5-gray/50 p-8">
-          <div className="flex flex-wrap items-center gap-3 mb-4 text-sm font-anton tracking-wide text-gray-300">
-            <span className="bg-p5-red text-white px-3 py-1">{post.type || "PAPER"}</span>
-            {post.venue && <span className="text-p5-red">{post.venue}</span>}
+        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-10">
+          <div className="mb-5 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+            <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-teal-800">{post.type || "Paper"}</span>
+            {post.venue && <span className="font-medium text-slate-700">{post.venue}</span>}
             {post.date && (
-              <span className="flex items-center gap-1">
+              <span className="flex items-center gap-1.5">
                 <Calendar size={14} />
-                {new Date(post.date).toLocaleDateString()}
+                {new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(post.date))}
               </span>
             )}
           </div>
 
-          <h1 className="font-anton text-4xl md:text-5xl text-white mb-4 leading-tight">
+          <h1 className="mb-4 text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-5xl">
             {post.title}
           </h1>
 
           {post.authors && (
-            <p className="text-gray-300 text-base md:text-lg mb-6 border-l-4 border-p5-red pl-4">
+            <p className="mb-6 border-l-2 border-teal-700 pl-4 text-base leading-7 text-slate-600 sm:text-lg">
               {post.authors}
             </p>
           )}
@@ -97,15 +98,19 @@ export default async function PaperDetail({
               href={post.link}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 mb-8 bg-p5-red text-white px-4 py-2 font-anton hover:bg-white hover:text-p5-red transition-colors"
+              className="mb-8 inline-flex items-center gap-2 rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-900"
             >
               <ExternalLink size={16} />
-              VIEW PAPER
+              View paper
             </a>
           )}
 
-          <div className="border-t border-gray-700 pt-6 text-gray-200 leading-8 whitespace-pre-wrap">
-            {post.content?.trim() || "No abstract provided."}
+          <div className="border-t border-slate-200 pt-7">
+            {post.content?.trim() ? (
+              <MarkdownContent content={post.content} />
+            ) : (
+              <p className="text-slate-500">No content provided.</p>
+            )}
           </div>
         </article>
       </div>

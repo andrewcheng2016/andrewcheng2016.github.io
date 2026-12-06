@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin | Andrew's Space",
+  title: "Content Editor | Andrew Cheng",
 };
 
 export default function AdminPage() {

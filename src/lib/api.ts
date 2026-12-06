@@ -66,6 +66,17 @@ export interface Post {
   type?: string;
 }
 
+export interface ReadingPost {
+  slug: string;
+  title: string;
+  date: string;
+  content: string;
+  summary: string;
+  sourceTitle?: string;
+  sourceAuthor?: string;
+  sourceUrl?: string;
+}
+
 // 2. 讀取所有文章列表
 export function getContent(type: "papers"): Post[] {
   const dir = path.join(contentDirectory, type);
@@ -90,6 +101,52 @@ export function getContent(type: "papers"): Post[] {
   });
 
   return allContent.sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+export function getReadingContent(): ReadingPost[] {
+  const dir = path.join(contentDirectory, "reading");
+  if (!fs.existsSync(dir)) return [];
+
+  return fs.readdirSync(dir)
+    .filter((fileName) => fileName.endsWith(".md"))
+    .map((fileName) => {
+      const slug = fileName.replace(/\.md$/, "");
+      const fileContents = fs.readFileSync(path.join(dir, fileName), "utf8");
+      const { data, content } = matter(fileContents);
+
+      return {
+        slug,
+        title: String(data.title ?? ""),
+        date: data.date ? new Date(data.date).toISOString() : "",
+        content,
+        summary: String(data.summary ?? ""),
+        sourceTitle: data.sourceTitle ? String(data.sourceTitle) : undefined,
+        sourceAuthor: data.sourceAuthor ? String(data.sourceAuthor) : undefined,
+        sourceUrl: data.sourceUrl ? String(data.sourceUrl) : undefined,
+      };
+    })
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
+export function getReadingPostBySlug(slug: string): ReadingPost | null {
+  if (slug !== path.basename(slug) || !slug) return null;
+
+  const fullPath = path.join(contentDirectory, "reading", `${slug}.md`);
+  if (!fs.existsSync(fullPath)) return null;
+
+  const fileContents = fs.readFileSync(fullPath, "utf8");
+  const { data, content } = matter(fileContents);
+
+  return {
+    slug,
+    title: String(data.title ?? ""),
+    date: data.date ? new Date(data.date).toISOString() : "",
+    content,
+    summary: String(data.summary ?? ""),
+    sourceTitle: data.sourceTitle ? String(data.sourceTitle) : undefined,
+    sourceAuthor: data.sourceAuthor ? String(data.sourceAuthor) : undefined,
+    sourceUrl: data.sourceUrl ? String(data.sourceUrl) : undefined,
+  };
 }
 
 // 3. 讀取單篇文章

@@ -1,7 +1,7 @@
 import { getCv } from "@/lib/api";
-import HomePageClient from "@/components/HomePageClient";
+import ProfessionalHomePage from "@/components/ProfessionalHomePage";
 
 export default function Home() {
   const cv = getCv();
-  return <HomePageClient cv={cv} />;
+  return <ProfessionalHomePage cv={cv} />;
 }
