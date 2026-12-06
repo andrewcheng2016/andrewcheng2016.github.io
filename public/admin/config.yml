@@ -97,13 +97,44 @@ collections:
         widget: "text"
         required: true
         hint: "A short introduction shown with the article."
-      - {label: "Source article title", name: "sourceTitle", widget: "string", required: false}
-      - {label: "Original author", name: "sourceAuthor", widget: "string", required: false}
-      - {label: "Original article URL", name: "sourceUrl", widget: "string", required: false}
+      - label: "Research Question"
+        name: "researchQuestion"
+        widget: "text"
+        required: false
+      - label: "Novelty / Contributions"
+        name: "novelty"
+        widget: "text"
+        required: false
+      - label: "Limitations"
+        name: "limitations"
+        widget: "text"
+        required: false
       - label: "Content"
         name: "body"
         widget: "richtext"
         buttons: ["bold", "italic", "strikethrough", "link", "heading-one", "heading-two", "heading-three", "quote", "bulleted-list", "numbered-list"]
-        editor_components: ["image", "code-block", "equation"]
+        editor_components: ["image", "code-block", "equation", "paper-template"]
         modes: ["rich_text", "raw"]
-        hint: "Write your article or reading insights here. Insert images with the image toolbar; add equations with the Equation button or LaTeX delimiters."
+        hint: "Write your article or reading insights here. Insert images with the image toolbar; add equations with the Equation button or LaTeX delimiters. Use Paper Template to insert a paper-note outline."
+      - label: "Category path"
+        name: "category"
+        widget: "string"
+        required: false
+        default: "99_Inbox and To-Classify"
+        hint: 'Use " > " between folder levels, for example "02_Vision Tasks > Image Segmentation > General Architectures". Enter a new path to create a category.'
+      - label: "Tags"
+        name: "tags"
+        widget: "list"
+        required: false
+        field: {label: "Tag", name: "tag", widget: "string"}
+      - label: "Reading status"
+        name: "readingStatus"
+        widget: "select"
+        required: false
+        default: "Summarized"
+        options: ["To Read", "Reading", "Summarized"]
+      - {label: "Source article title", name: "sourceTitle", widget: "string", required: false}
+      - {label: "Original author", name: "sourceAuthor", widget: "string", required: false}
+      - {label: "Venue & year", name: "venueYear", widget: "string", required: false}
+      - {label: "Original article URL", name: "sourceUrl", widget: "string", required: false}
+      - {label: "Code / GitHub URL", name: "codeUrl", widget: "string", required: false}

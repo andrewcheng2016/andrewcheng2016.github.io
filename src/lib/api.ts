@@ -72,9 +72,52 @@ export interface ReadingPost {
   date: string;
   content: string;
   summary: string;
+  category: string;
+  tags: string[];
+  readingStatus: "To Read" | "Reading" | "Summarized";
   sourceTitle?: string;
   sourceAuthor?: string;
+  venueYear?: string;
   sourceUrl?: string;
+  codeUrl?: string;
+  researchQuestion?: string;
+  novelty?: string;
+  limitations?: string;
+}
+
+const READING_INBOX_CATEGORY = "99_Inbox and To-Classify";
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+function readingStatus(value: unknown): ReadingPost["readingStatus"] {
+  return value === "To Read" || value === "Reading" || value === "Summarized"
+    ? value
+    : "Summarized";
+}
+
+function toReadingPost(slug: string, data: Record<string, unknown>, content: string): ReadingPost {
+  return {
+    slug,
+    title: String(data.title ?? ""),
+    date: data.date ? new Date(String(data.date)).toISOString() : "",
+    content,
+    summary: String(data.summary ?? ""),
+    category: optionalString(data.category) ?? READING_INBOX_CATEGORY,
+    tags: Array.isArray(data.tags)
+      ? [...new Set(data.tags.filter((tag): tag is string => typeof tag === "string").map((tag) => tag.trim()).filter(Boolean))]
+      : [],
+    readingStatus: readingStatus(data.readingStatus),
+    sourceTitle: optionalString(data.sourceTitle),
+    sourceAuthor: optionalString(data.sourceAuthor),
+    venueYear: optionalString(data.venueYear),
+    sourceUrl: optionalString(data.sourceUrl),
+    codeUrl: optionalString(data.codeUrl),
+    researchQuestion: optionalString(data.researchQuestion),
+    novelty: optionalString(data.novelty),
+    limitations: optionalString(data.limitations),
+  };
 }
 
 // 2. 讀取所有文章列表
@@ -114,16 +157,7 @@ export function getReadingContent(): ReadingPost[] {
       const fileContents = fs.readFileSync(path.join(dir, fileName), "utf8");
       const { data, content } = matter(fileContents);
 
-      return {
-        slug,
-        title: String(data.title ?? ""),
-        date: data.date ? new Date(data.date).toISOString() : "",
-        content,
-        summary: String(data.summary ?? ""),
-        sourceTitle: data.sourceTitle ? String(data.sourceTitle) : undefined,
-        sourceAuthor: data.sourceAuthor ? String(data.sourceAuthor) : undefined,
-        sourceUrl: data.sourceUrl ? String(data.sourceUrl) : undefined,
-      };
+      return toReadingPost(slug, data, content);
     })
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
@@ -137,16 +171,7 @@ export function getReadingPostBySlug(slug: string): ReadingPost | null {
   const fileContents = fs.readFileSync(fullPath, "utf8");
   const { data, content } = matter(fileContents);
 
-  return {
-    slug,
-    title: String(data.title ?? ""),
-    date: data.date ? new Date(data.date).toISOString() : "",
-    content,
-    summary: String(data.summary ?? ""),
-    sourceTitle: data.sourceTitle ? String(data.sourceTitle) : undefined,
-    sourceAuthor: data.sourceAuthor ? String(data.sourceAuthor) : undefined,
-    sourceUrl: data.sourceUrl ? String(data.sourceUrl) : undefined,
-  };
+  return toReadingPost(slug, data, content);
 }
 
 // 3. 讀取單篇文章

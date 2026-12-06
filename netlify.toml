@@ -1,0 +1,18 @@
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/articles/:slug/view"
+  to = "/.netlify/functions/article-view?slug=:slug"
+  status = 200
+
+[[redirects]]
+  from = "/api/articles/:slug/like"
+  to = "/.netlify/functions/article-like?slug=:slug"
+  status = 200
+
+[[redirects]]
+  from = "/api/analytics"
+  to = "/.netlify/functions/analytics"
+  status = 200

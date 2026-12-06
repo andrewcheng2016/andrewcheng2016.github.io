@@ -45,6 +45,27 @@ Run `npm run dev`, then open `http://localhost:3000/admin`. The deployed CMS nor
 3. Keep both terminals running and open `http://localhost:3000/admin`. The editor will load without Netlify login and save changes to the local repository.
 4. Remove `local_backend: true` before deploying, so the hosted CMS uses Git Gateway.
 
+### Reading analytics API
+
+The site remains a static Next.js export hosted on Netlify. Anonymous views and likes use Netlify Functions with a Neon Postgres database; readers do not sign in, and raw IP addresses are not stored.
+
+1. Create a Postgres database and set `DATABASE_URL` in the Netlify site environment variables (with Functions scope).
+2. Set `VISITOR_HASH_SECRET` to a long random secret in the same Netlify environment. It is used only by Functions to hash anonymous visitor identifiers and rate-limit keys; never put it in a `NEXT_PUBLIC_*` variable or commit it.
+3. Run the schema migration once from the repository root:
+
+   ```powershell
+   $env:DATABASE_URL = "your database connection string"
+   npm run db:migrate
+   Remove-Item Env:DATABASE_URL
+   ```
+
+4. Deploy the site. `netlify.toml` routes `/api/analytics` and article view/like requests to the Netlify Functions.
+5. To test Functions locally, use `npx netlify dev` and configure the required environment variables for that local process. `npm run dev` alone only starts Next.js and does not provide the Functions API.
+
+Article metadata remains in Markdown frontmatter. New category, tag, status, source venue, code URL, and key-takeaway fields are optional, so existing saved articles need no data migration. Visit/like counters are stored separately and do not rewrite article files.
+
+The analytics dashboard at `/analytics` displays aggregate information and is public, like the article metrics. This implementation does not add reader authentication or change the existing CMS authentication.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 ## Learn More
